@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Data Computing Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Use the Inter font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Style for the active week ticket */
+        .week-ticket.active-ticket {
+            border-color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2), 0 2px 4px -2px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Custom styles for quiz options */
+        .option {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .option:hover {
+            background-color: #f0f9ff; /* light-blue-50 */
+            border-color: #0284c7; /* light-blue-600 */
+        }
+        /* Style for a selected, but not yet graded, option */
+        .option.selected-option {
+            border-color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+            font-weight: 600;
+            color: #2563eb; /* blue-600 */
+        }
+
+        /* --- STYLES FROM PREVIOUS VERSION (now unused) --- */
+        /* These classes are no longer applied immediately */
+        .option.correct {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+            color: #166534;
+            font-weight: 600;
+        }
+        .option.incorrect {
+            background-color: #fef2f2;
+            border-color: #ef4444;
+            color: #b91c1c;
+            font-weight: 600;
+        }
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        .option.show-correct {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <div class="container mx-auto p-4 sm:p-8 max-w-4xl">
+        <!-- Header -->
+        <header class="bg-white shadow-md rounded-lg p-6 mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 text-center">Big Data Computing Quiz</h1>
+            <p class="text-center text-gray-600 mt-2">Practice questions from Weeks 1-8</p>
+        </header>
+
+        <!-- Week Selector Tickets -->
+        <h2 class="text-2xl font-semibold text-gray-700 mb-4 text-center">Select a Week</h2>
+        <div id="week-selector-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <!-- Week 1 -->
+            <div data-week="week1" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 1</span>
+                <span class="block text-lg font-bold text-gray-800">Big Data & Hadoop</span>
+            </div>
+            <!-- Week 2 -->
+            <div data-week="week2" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 2</span>
+                <span class="block text-lg font-bold text-gray-800">HDFS & MapReduce</span>
+            </div>
+            <!-- Week 3 -->
+            <div data-week="week3" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 3</span>
+                <span class="block text-lg font-bold text-gray-800">Spark Core</span>
+            </div>
+            <!-- Week 4 -->
+            <div data-week="week4" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 4</span>
+                <span class="block text-lg font-bold text-gray-800">CAP & BASE</span>
+            </div>
+            <!-- Week 5 -->
+            <div data-week="week5" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 5</span>
+                <span class="block text-lg font-bold text-gray-800">HBase & Kafka</span>
+            </div>
+            <!-- Week 6 -->
+            <div data-week="week6" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 6</span>
+                <span class="block text-lg font-bold text-gray-800">ML Concepts</span>
+            </div>
+            <!-- Week 7 -->
+            <div data-week="week7" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 7</span>
+                <span class="block text-lg font-bold text-gray-800">Decision Trees</span>
+            </div>
+            <!-- Week 8 -->
+            <div data-week="week8" class="week-ticket bg-white p-5 rounded-lg shadow-lg cursor-pointer transition-all transform hover:scale-105 border-2 border-transparent">
+                <span class="block text-sm font-semibold text-blue-600">Week 8</span>
+                <span class="block text-lg font-bold text-gray-800">GraphX</span>
+            </div>
+        </div>
+        
+        <!-- Restart Button -->
+        <div class="text-center mb-8">
+            <button id="reset-quiz-btn" class="bg-gray-600 text-white font-semibold py-2 px-5 rounded-lg shadow-md hover:bg-gray-700 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block -mt-1 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 110 2H4a1 1 0 01-1-1V4a1 1 0 011-1h1zm10.25 8.75a1 1 0 011.885-.666 5.002 5.002 0 00-11.6-2.566A1 1 0 012.25 7.75V11a1 1 0 01-1 1h5a1 1 0 110-2H2.999a7.002 7.002 0 0111.601-2.566z" clip-rule="evenodd" />
+                </svg>
+                Restart Current Week
+            </button>
+        </div>
+
+        <!-- Quiz Container -->
+        <main id="quiz-container" class="bg-white shadow-md rounded-lg p-6 min-h-[350px] relative flex flex-col justify-between">
+            <!-- Question Area -->
+            <div id="question-area">
+                <!-- Question text will be injected here -->
+                <h3 id="question-text" class="text-lg font-semibold text-gray-800 mb-4"></h3>
+                <!-- Options will be injected here -->
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+
+            <!-- Results Area (Hidden by default) -->
+            <div id="results-area" class="hidden text-center">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Quiz Complete!</h2>
+                <p class="text-3xl mb-4">Your Score: <span id="score-text" class="font-bold text-blue-600"></span></p>
+                <p class="text-lg text-gray-700 mb-6">You got <span id="score-correct" class="font-semibold"></span> out of <span id="score-total" class="font-semibold"></span> questions correct.</p>
+                <button id="restart-quiz-btn" class="bg-blue-500 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-600 transition-colors">
+                    Try This Week Again
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <div id="navigation-area" class="flex justify-between items-center mt-6 pt-4 border-t">
+                <button id="prev-btn" class="bg-gray-300 text-gray-700 font-semibold py-2 px-5 rounded-lg shadow-sm hover:bg-gray-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Previous
+                </button>
+                <span id="question-counter" class="text-sm font-medium text-gray-600">Question 1 / 10</span>
+                <button id="next-btn" class="bg-blue-500 text-white font-semibold py-2 px-5 rounded-lg shadow-md hover:bg-blue-600 transition-colors">
+                    Next
+                </button>
+                <button id="submit-btn" class="bg-green-500 text-white font-semibold py-2 px-5 rounded-lg shadow-md hover:bg-green-600 transition-colors hidden">
+                    Submit
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // All questions, options, and answers extracted from the PDFs
+        const quizData = {
+            week1: [
+                {
+                    question: "What does the 'Variety' aspect of Big Data refer to?",
+                    options: ["The amount of data being generated", "The speed at which data is produced", "The types and formats of data", "The correctness of data"],
+                    correctAnswer: "The types and formats of data"
+                },
+                {
+                    question: "Which of the following is used in Hadoop for distributed storage?",
+                    options: ["Hive", "HDFS", "YARN", "Spark"],
+                    correctAnswer: "HDFS"
+                },
+                {
+                    question: "Which technology enables resource management in a Hadoop cluster?",
+                    options: ["MapReduce", "YARN", "HDFS", "Pig"],
+                    correctAnswer: "YARN"
+                },
+                {
+                    question: "What is Apache Spark primarily known for?",
+                    options: ["Real-time processing using batch jobs", "Disk-based computation", "Resource management", "In-memory computation for fast analytics"],
+                    correctAnswer: "In-memory computation for fast analytics"
+                },
+                {
+                    question: "What does MapReduce do in the Hadoop ecosystem?",
+                    options: ["Manages job execution", "Provides data security", "Splits and processes large data sets in parallel", "Stores data"],
+                    correctAnswer: "Splits and processes large data sets in parallel"
+                },
+                {
+                    question: "What is the purpose of Apache Zookeeper?",
+                    options: ["Coordinates and manages distributed applications", "Stores massive unstructured data", "In-memory computation", "Provides SQL support"],
+                    correctAnswer: "Coordinates and manages distributed applications"
+                },
+                {
+                    question: "Why is traditional RDBMS not suitable for Big Data?",
+                    options: ["It lacks GUI", "It cannot support SQL", "It fails to handle large volume, variety, and velocity of data", "It is open-source"],
+                    correctAnswer: "It fails to handle large volume, variety, and velocity of data"
+                },
+                {
+                    question: "A research lab is storing high-resolution satellite images, videos, and sensor data from different instruments. What Big Data characteristic does this scenario highlight?",
+                    options: ["Volume", "Variety", "Veracity", "Viscosity"],
+                    correctAnswer: "Variety"
+                },
+                {
+                    question: "You are developing a healthcare monitoring system using wearable sensors that stream data continuously. Which Big Data technologies should you consider for processing this stream?",
+                    options: ["Spark Streaming and Kafka", "Hive and Pig", "HDFS and MapReduce", "Cassandra and ZooKeeper"],
+                    correctAnswer: "Spark Streaming and Kafka"
+                },
+                {
+                    question: "Which of the following is a NoSQL database suitable for handling unstructured data?",
+                    options: ["Oracle", "Hive", "Cassandra", "MySQL"],
+                    correctAnswer: "Cassandra"
+                }
+            ],
+            week2: [
+                {
+                    question: "Which of the following best describes the reason for data locality in HDFS?",
+                    options: ["To reduce disk I/O latency", "To improve CPU utilization", "To increase network throughput", "To reduce data transfer latency and improve performance"],
+                    correctAnswer: "To reduce data transfer latency and improve performance"
+                },
+                {
+                    question: "Which feature was introduced in HDFS Federation to overcome scalability issues?",
+                    options: ["Block-level striping", "Multiple NameNodes with independent namespaces", "Centralized metadata server", "Heterogeneous replication"],
+                    correctAnswer: "Multiple NameNodes with independent namespaces"
+                },
+                {
+                    question: "Why is the HDFS default block size larger than traditional file systems?",
+                    options: ["It supports better file security", "It enables faster metadata lookup", "It minimizes disk seek time and maximizes throughput", "It reduces replication overhead"],
+                    correctAnswer: "It minimizes disk seek time and maximizes throughput"
+                },
+                {
+                    question: "What happens when a DataNode fails to send heartbeat to the NameNode in time?",
+                    options: ["DataNode is upgraded to active mode", "NameNode increases replication factor", "DataNode is marked dead, and blocks are re-replicated", "System restarts the failed DataNode automatically"],
+                    correctAnswer: "DataNode is marked dead, and blocks are re-replicated"
+                },
+                {
+                    question: "Which MapReduce feature makes it highly fault tolerant?",
+                    options: ["Re-execution of failed tasks on other nodes", "Heartbeat mechanism", "Vertical scaling", "Immediate job termination on failure"],
+                    correctAnswer: "Re-execution of failed tasks on other nodes"
+                },
+                {
+                    question: "What would be the outcome if the replication factor is set to 1 in HDFS?",
+                    options: ["No data access will be allowed", "Data will be more robust", "There will be no tolerance to node failure", "Performance will drastically increase"],
+                    correctAnswer: "There will be no tolerance to node failure"
+                },
+                {
+                    question: "Which of the following is NOT a component of Hadoop 2.x's YARN architecture?",
+                    options: ["Node Manager", "Application Master", "Resource Manager", "Task Tracker"],
+                    correctAnswer: "Task Tracker"
+                },
+                {
+                    question: "In HDFS, the parameter dfs.blocksize is primarily tuned to:",
+                    options: ["Reduce network latency", "Increase memory size of DataNode", "Control the number of blocks a file is divided into", "Manage CPU allocation per task"],
+                    correctAnswer: "Control the number of blocks a file is divided into"
+                },
+                {
+                    question: "Which MapReduce phase is responsible for combining all values with the same key?",
+                    options: ["Map", "Shuffle", "Reduce", "Partition"],
+                    correctAnswer: "Reduce"
+                },
+                {
+                    question: "Why are many small files problematic in HDFS?",
+                    options: ["They increase disk seek time", "They cause NameNode memory overhead", "They slow down the replication", "They reduce the number of map tasks"],
+                    correctAnswer: "They cause NameNode memory overhead"
+                }
+            ],
+            week3: [
+                {
+                    question: "A retail analytics company processes daily sales logs in Spark. They want transformations to execute only when an action is called, avoiding unnecessary computation. Which Spark feature makes this possible?",
+                    options: ["In-memory caching", "Lazy evaluation", "DAG scheduling", "Broadcast variables"],
+                    correctAnswer: "Lazy evaluation"
+                },
+                {
+                    question: "In Spark, which of the following is an action and not a transformation?",
+                    options: ["map()", "filter()", "collect()", "flatMap()"],
+                    correctAnswer: "collect()"
+                },
+                {
+                    question: "Which transformation will result in a narrow dependency in Spark?",
+                    options: ["groupByKey()", "reduceByKey()", "join()", "sortByKey()"],
+                    correctAnswer: "reduceByKey()"
+                },
+                {
+                    question: "Which Spark feature ensures lineage information is used for fault recovery?",
+                    options: ["DAG Scheduler", "RDD abstraction", "Executor memory", "Checkpointing"],
+                    correctAnswer: "RDD abstraction"
+                },
+                {
+                    question: "Which is a narrow transformation in Spark?",
+                    options: ["map()", "groupByKey()", "sortByKey()", "join()"],
+                    correctAnswer: "map()"
+                },
+                {
+                    question: "Which of these transformations triggers a shuffle?",
+                    options: ["map()", "filter()", "reduceByKey()", "mapValues()"],
+                    correctAnswer: "reduceByKey()"
+                },
+                {
+                    question: "In Spark, which component coordinates the execution of tasks across executors?",
+                    options: ["DAG Scheduler", "Cluster Manager", "Task Scheduler", "Driver Program"],
+                    correctAnswer: "Task Scheduler"
+                },
+                {
+                    question: "An e-commerce site is processing real-time orders in Spark Streaming. To avoid recomputation in case of node failure, they save intermediate RDDs to HDFS. Which technique are they using?",
+                    options: ["Lineage recovery", "Persistence", "Checkpointing", "Broadcast variables"],
+                    correctAnswer: "Checkpointing"
+                },
+                {
+                    question: "Which statement is true about Spark actions?",
+                    options: ["They transform one RDD into another", "They trigger execution of transformations", "They cannot return results to the driver", "They always involve shuffle"],
+                    correctAnswer: "They trigger execution of transformations"
+                },
+                {
+                    question: "In Spark, which persistence level uses serialization to reduce memory usage?",
+                    options: ["MEMORY_ONLY", "MEMORY_AND_DISK", "DISK_ONLY", "MEMORY_ONLY_SER"],
+                    correctAnswer: "MEMORY_ONLY_SER"
+                }
+            ],
+            week4: [
+                {
+                    question: "What does the \"soft state\" in BASE mean?",
+                    options: ["Data remains in permanent state always", "State can change over time even without new input", "State is soft-deleted", "State is unchangeable once written"],
+                    correctAnswer: "State can change over time even without new input"
+                },
+                {
+                    question: "Which CAP property is most likely reduced when a system uses asynchronous replication?",
+                    options: ["Availability", "Consistency", "Partition tolerance", "Throughput"],
+                    correctAnswer: "Consistency"
+                },
+                {
+                    question: "Which of the following systems is an example of CP under CAP theorem?",
+                    options: ["DNS", "MongoDB (default)", "HBase", "Cassandra"],
+                    correctAnswer: "HBase"
+                },
+                {
+                    question: "What does BASE in distributed databases stand for?",
+                    options: ["Basically Available, Soft state, Eventual consistency", "Basic Availability, Secure transactions, Eventual consistency", "Basic Analysis, Soft transactions, Eventual consistency", "Basically Available, Strong consistency, Eventual consistency"],
+                    correctAnswer: "Basically Available, Soft state, Eventual consistency"
+                },
+                {
+                    question: "A stock trading platform must ensure that once a transaction is confirmed, all users see the same updated balance immediately, even if it delays responses during network issues. Which CAP property is being prioritized?",
+                    options: ["Availability", "Consistency", "Partition tolerance", "Durability"],
+                    correctAnswer: "Consistency"
+                },
+                {
+                    question: "How does CAP theorem impact the design of distributed systems?",
+                    options: ["It emphasizes data accuracy over system availability", "It requires trade-offs between consistency, availability, and partition tolerance", "It prioritizes system performance over data security", "It eliminates the need for fault tolerance measures"],
+                    correctAnswer: "It requires trade-offs between consistency, availability, and partition tolerance"
+                },
+                {
+                    question: "If a distributed system must always be available, which property will it have to sacrifice during partitions?",
+                    options: ["Consistency", "Partition tolerance", "Durability", "Reliability"],
+                    correctAnswer: "Consistency"
+                },
+                {
+                    question: "If a distributed system chooses Consistency and Partition Tolerance (CP) according to the CAP theorem, what may it sacrifice?",
+                    options: ["Fault Tolerance", "Availability", "Scalability", "Reliability"],
+                    correctAnswer: "Availability"
+                },
+                {
+                    question: "Which CAP theorem property ensures the system continues to operate even if some nodes cannot communicate?",
+                    options: ["Availability", "Partition tolerance", "Consistency", "Fault tolerance"],
+                    correctAnswer: "Partition tolerance"
+                },
+                {
+                    question: "Why is it impossible to achieve all three CAP properties simultaneously in a distributed system?",
+                    options: ["Due to hardware limitations", "Because of network latency", "Because network partitions are inevitable in distributed systems", "Because data replication is slow"],
+                    correctAnswer: "Because network partitions are inevitable in distributed systems"
+                }
+            ],
+            week5: [
+                {
+                    question: "HBase is primarily designed to run on top of:",
+                    options: ["MySQL", "Hadoop Distributed File System (HDFS)", "MongoDB", "PostgreSQL"],
+                    correctAnswer: "Hadoop Distributed File System (HDFS)"
+                },
+                {
+                    question: "HBase prefers ___ over availability in the CAP theorem.",
+                    options: ["Availability", "Consistency", "Partition Tolerance", "Durability"],
+                    correctAnswer: "Consistency"
+                },
+                {
+                    question: "Kafka guarantees message order within:",
+                    options: ["A Topic", "A Partition", "A Consumer Group", "Entire Cluster"],
+                    correctAnswer: "A Partition"
+                },
+                {
+                    question: "Kafka was originally developed by:",
+                    options: ["Google", "Facebook", "LinkedIn", "Twitter"],
+                    correctAnswer: "LinkedIn"
+                },
+                {
+                    question: "Which of the following is a feature of Spark Streaming?",
+                    options: ["Cannot integrate with batch processing", "High latency", "Second-scale latency with fault tolerance", "Works only with Storm"],
+                    correctAnswer: "Second-scale latency with fault tolerance"
+                },
+                {
+                    question: "DStream in Spark Streaming is:",
+                    options: ["Distributed Database", "A sequence of RDDs", "A Hadoop file", "A Kafka broker"],
+                    correctAnswer: "A sequence of RDDs"
+                },
+                {
+                    question: "Zookeeper in HBase is used for:",
+                    options: ["Data Storage", "Distributed Coordination", "Caching", "Query Execution"],
+                    correctAnswer: "Distributed Coordination"
+                },
+                {
+                    question: "In HBase, a Cell contains:",
+                    options: ["Only a Row Key", "Column Family + Row Key", "Region + Store + Memstore", "Row Key + Column Family + Column Qualifier + Value + Timestamp"],
+                    correctAnswer: "Row Key + Column Family + Column Qualifier + Value + Timestamp"
+                },
+                {
+                    question: "A company stores billions of sensor readings in HBase. Each reading is identified by a unique sensor ID and timestamp. The application frequently queries by sensor ID and requires strong consistency. Which HBase feature makes this possible?",
+                    options: ["Bloom Filters", "Row Key", "HFile Compression", "MemStore"],
+                    correctAnswer: "Row Key"
+                },
+                {
+                    question: "A bank uses Spark Streaming to detect fraudulent transactions in real-time. They need results within a few seconds and must combine both streaming (transactions as they occur) and historical batch data (customer profile). Which Spark feature enables this?",
+                    options: ["Micro-batching", "HDFS-only storage", "Column Families", "Replication Factor"],
+                    correctAnswer: "Micro-batching"
+                }
+            ],
+            week6: [
+                {
+                    question: "Which is an example of classification?",
+                    options: ["Predicting next day's temperature in °C", "Identifying whether a tumor is malignant or benign", "Estimating sales revenue for next month", "Predicting rainfall in millimeters"],
+                    correctAnswer: "Identifying whether a tumor is malignant or benign"
+                },
+                {
+                    question: "In regression tasks, the output is:",
+                    options: ["A discrete label", "A probability distribution", "A continuous numeric value", "A similarity score"],
+                    correctAnswer: "A continuous numeric value"
+                },
+                {
+                    question: "In K-means clustering, the elbow method is used for:",
+                    options: ["Choosing the number of clusters (k)", "Reducing dimensionality", "Selecting features", "Measuring classification accuracy"],
+                    correctAnswer: "Choosing the number of clusters (k)"
+                },
+                {
+                    question: "Which similarity measure is not a proper distance metric but efficient for sparse vectors?",
+                    options: ["Euclidean distance", "Manhattan distance", "Cosine similarity", "Jaccard distance"],
+                    correctAnswer: "Cosine similarity"
+                },
+                {
+                    question: "Which evaluation metric measures exactness of predictions?",
+                    options: ["Recall", "Precision", "Accuracy", "F-measure"],
+                    correctAnswer: "Precision"
+                },
+                {
+                    question: "Which method divides data into k partitions and uses each once for validation?",
+                    options: ["Holdout method", "Leave-one-out validation", "K-fold cross-validation", "Random subsampling"],
+                    correctAnswer: "K-fold cross-validation"
+                },
+                {
+                    question: "What technique helps to avoid overfitting in decision trees?",
+                    options: ["Increasing tree depth indefinitely", "Using pre-pruning or post-pruning", "Using noisy data intentionally", "Removing validation set"],
+                    correctAnswer: "Using pre-pruning or post-pruning"
+                },
+                {
+                    question: "An e-commerce company wants to recommend related items when a customer buys something (e.g., \"Customers who bought X also bought Y\"). Which ML technique should be used?",
+                    options: ["Classification", "Regression", "Association analysis", "Clustering"],
+                    correctAnswer: "Association analysis"
+                },
+                {
+                    question: "A weather department wants to group weather patterns into categories like monsoon, snowy, dry, and humid without prior labels. Which technique is best?",
+                    options: ["Regression", "Classification", "Clustering", "Precision-recall analysis"],
+                    correctAnswer: "Clustering"
+                },
+                {
+                    question: "A company is using K-means clustering to segment customers. After plotting WSSE for different values of k, they notice the curve bends (forms an elbow) at k=4. What does this suggest?",
+                    options: ["The best number of clusters is likely 4", "They should always increase k for better results", "Clustering is not possible with this data", "WSSE does not apply to K-means"],
+                    correctAnswer: "The best number of clusters is likely 4"
+                }
+            ],
+            week7: [
+                {
+                    question: "Which is generally considered the best predictive method for classification/regression?",
+                    options: ["Single Decision Tree", "Bagging", "Gradient Boosted Trees", "Random Forest"],
+                    correctAnswer: "Gradient Boosted Trees"
+                },
+                {
+                    question: "Why do Random Forests lose interpretability compared to single trees?",
+                    options: ["They prune nodes", "They contain hundreds of trees", "They use PCA internally", "They are only regression models"],
+                    correctAnswer: "They contain hundreds of trees"
+                },
+                {
+                    question: "Cross-validation in Spark ML is used for:",
+                    options: ["Building deeper trees", "Improving feature scaling", "Selecting best model parameters", "Reducing overfitting by pruning"],
+                    correctAnswer: "Selecting best model parameters"
+                },
+                {
+                    question: "Which of the following is true for Gradient Boosting?",
+                    options: ["Combines weak classifiers iteratively", "Uses bagging of decision trees", "Selects features randomly", "Cannot be used for regression"],
+                    correctAnswer: "Combines weak classifiers iteratively"
+                },
+                {
+                    question: "Random Forest differs from Bagging by:",
+                    options: ["Selecting random features for each split", "Using pruning", "Building only shallow trees", "Handling missing values"],
+                    correctAnswer: "Selecting random features for each split"
+                },
+                {
+                    question: "What is Bagging mainly used for?",
+                    options: ["Reducing bias", "Reducing variance", "Improving interpretability", "Feature selection"],
+                    correctAnswer: "Reducing variance"
+                },
+                {
+                    question: "What is the purpose of entropy in decision trees?",
+                    options: ["Measure the number of attributes", "Measure dataset purity/impurity", "Reduce dimensionality", "Increase interpretability"],
+                    correctAnswer: "Measure dataset purity/impurity"
+                },
+                {
+                    question: "In regression trees, what happens if no split is made?",
+                    options: ["Model predicts the median of targets", "Model predicts the average of targets", "Model predicts the mode of targets", "Model predicts randomly"],
+                    correctAnswer: "Model predicts the average of targets"
+                },
+                {
+                    question: "A bank wants to predict whether a loan applicant will default or not. They use a decision tree, but the model is overfitting badly. Which strategy should they apply?",
+                    options: ["Allow the tree to grow deeper", "Use pruning or set maxDepth", "Remove the validation set", "Train on fewer features"],
+                    correctAnswer: "Use pruning or set maxDepth"
+                },
+                {
+                    question: "A retail chain uses Spark ML to analyze the Breast Cancer dataset. They split data into training and test sets (70/30). After training a Decision Tree, accuracy is low. What is the next best step?",
+                    options: ["Use cross-validation to tune hyperparameters", "Reduce dataset size", "Train without a test set", "Randomly drop features"],
+                    correctAnswer: "Use cross-validation to tune hyperparameters"
+                }
+            ],
+            week8: [
+                {
+                    question: "Which of the following is the main purpose of a Parameter Server in machine learning?",
+                    options: ["Store raw datasets for training", "Store and update distributed model parameters", "Visualize the training process", "Replace gradient descent"],
+                    correctAnswer: "Store and update distributed model parameters"
+                },
+                {
+                    question: "Which operation in a Parameter Server retrieves the latest parameters?",
+                    options: ["Add", "Push", "Pull", "Update"],
+                    correctAnswer: "Pull"
+                },
+                {
+                    question: "Which of the following is a problem with asynchronous execution in parameter servers?",
+                    options: ["Requires GPUs", "Lacks theoretical convergence guarantee", "Needs MapReduce", "Cannot handle large datasets"],
+                    correctAnswer: "Lacks theoretical convergence guarantee"
+                },
+                {
+                    question: "If a page has fewer outgoing links, its PageRank contribution to each link is:",
+                    options: ["Higher", "Lower", "Zero", "Independent of number of links"],
+                    correctAnswer: "Higher"
+                },
+                {
+                    question: "Which framework is specifically designed for large-scale graph analytics and integrates with Spark?",
+                    options: ["GraphX", "Pregel", "GraphLab", "Hadoop"],
+                    correctAnswer: "GraphX"
+                },
+                {
+                    question: "GraphX introduces which two main abstractions?",
+                    options: ["VertexRDD and EdgeRDD", "Map and Reduce", "Datasets and DataFrames", "Triplets and Tuples"],
+                    correctAnswer: "VertexRDD and EdgeRDD"
+                },
+                {
+                    question: "Why is MapReduce inefficient for PageRank?",
+                    options: ["It cannot store graphs", "It redundantly shuffles graph structure each iteration", "It cannot perform joins", "It does not support parallelism"],
+                    correctAnswer: "It redundantly shuffles graph structure each iteration"
+                },
+                {
+                    question: "A tech company trains a deep learning model across multiple GPUs in a data center. They need a way for each worker to update and retrieve model parameters efficiently. Which architecture should they use?",
+                    options: ["Parameter Server", "MapReduce", "GraphX", "Pregel"],
+                    correctAnswer: "Parameter Server"
+                },
+                {
+                    question: "A flight network graph represents airports as vertices and flights as edges. A company wants to find the most influential airport (hub) in the network. Which algorithm in GraphX should they use?",
+                    options: ["K-means", "PageRank", "Logistic Regression", "Linear Regression"],
+                    correctAnswer: "PageRank"
+                },
+                {
+                    question: "Which algorithm can GraphX execute for graph analytics?",
+                    options: ["PageRank", "Triangle Counting", "Shortest Path", "All of the above"],
+                    correctAnswer: "All of the above"
+                }
+            ]
+        };
+
+        // --- DOM Elements ---
+        const weekSelectorGrid = document.getElementById('week-selector-grid');
+        const quizContainer = document.getElementById('quiz-container');
+        const resetButton = document.getElementById('reset-quiz-btn');
+        const questionArea = document.getElementById('question-area');
+        const resultsArea = document.getElementById('results-area');
+        const navigationArea = document.getElementById('navigation-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreText = document.getElementById('score-text');
+        const scoreCorrect = document.getElementById('score-correct');
+        const scoreTotal = document.getElementById('score-total');
+        const restartQuizBtn = document.getElementById('restart-quiz-btn');
+
+        // --- State Variables ---
+        let currentWeek = 'week1';
+        let currentQuestionIndex = 0;
+        let userAnswers = []; // Stores the selected answer string for each question index
+
+        // --- Functions ---
+
+        /**
+         * Loads the quiz for the selected week
+         * @param {string} week - The week key (e.g., "week1")
+         */
+        function loadWeek(week) {
+            currentWeek = week;
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData[currentWeek].length); // Reset answers array
+
+            // Reset UI
+            resultsArea.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            navigationArea.classList.remove('hidden');
+
+            // Set active ticket
+            document.querySelectorAll('.week-ticket').forEach(ticket => {
+                ticket.classList.remove('active-ticket');
+                if (ticket.dataset.week === week) {
+                    ticket.classList.add('active-ticket');
+                }
+            });
+
+            // Show the first question
+            showQuestion(currentQuestionIndex);
+        }
+
+        /**
+         * Renders a single question by its index
+         * @param {number} index - The question index (0-9)
+         */
+        function showQuestion(index) {
+            const q = quizData[currentWeek][index];
+            if (!q) return;
+
+            // Set question text
+            questionText.textContent = `${index + 1}. ${q.question}`;
+
+            // Clear old options
+            optionsContainer.innerHTML = '';
+
+            // Create new options
+            q.options.forEach(optionText => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option border border-gray-300 p-3 rounded-lg text-gray-700';
+                optionDiv.textContent = optionText;
+                optionDiv.dataset.answer = optionText;
+
+                // Check if this option was previously selected
+                if (userAnswers[index] === optionText) {
+                    optionDiv.classList.add('selected-option');
+                }
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Update navigation
+            questionCounter.textContent = `Question ${index + 1} / ${quizData[currentWeek].length}`;
+            prevBtn.disabled = (index === 0);
+            
+            // Toggle Next/Submit buttons
+            if (index === quizData[currentWeek].length - 1) {
+                // Last question
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Handles clicking on an answer option
+         * @param {Event} e - The click event
+         */
+        function handleOptionClick(e) {
+            const clickedOption = e.target.closest('.option');
+            if (!clickedOption) return;
+
+            const selectedAnswer = clickedOption.dataset.answer;
+            
+            // Store the answer
+            userAnswers[currentQuestionIndex] = selectedAnswer;
+
+            // Visually mark as selected
+            optionsContainer.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected-option');
+            });
+            clickedOption.classList.add('selected-option');
+        }
+
+        /**
+         * Calculates and displays the final score
+         */
+        function showResults() {
+            // Calculate score
+            let score = 0;
+            const total = quizData[currentWeek].length;
+            quizData[currentWeek].forEach((q, index) => {
+                if (userAnswers[index] === q.correctAnswer) {
+                    score++;
+                }
+            });
+
+            // Update results text
+            const percentage = Math.round((score / total) * 100);
+            scoreText.textContent = `${percentage}%`;
+            scoreCorrect.textContent = score;
+            scoreTotal.textContent = total;
+
+            // Toggle UI
+            questionArea.classList.add('hidden');
+            navigationArea.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+        }
+
+        // --- Event Listeners ---
+        
+        // Handle week selection from ticket grid
+        weekSelectorGrid.addEventListener('click', (e) => {
+            const clickedTicket = e.target.closest('.week-ticket');
+            if (!clickedTicket) return;
+            loadWeek(clickedTicket.dataset.week);
+        });
+
+        // Use event delegation for option clicks
+        optionsContainer.addEventListener('click', handleOptionClick);
+
+        // Navigation buttons
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData[currentWeek].length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        });
+
+        // Submit button
+        submitBtn.addEventListener('click', () => {
+            // Optional: Check if all questions are answered
+            // const allAnswered = userAnswers.every(answer => answer !== undefined);
+            // if (!allAnswered) {
+            //    alert("Please answer all questions before submitting.");
+            //    return;
+            // }
+            showResults();
+        });
+
+        // Restart buttons
+        resetButton.addEventListener('click', () => {
+            loadWeek(currentWeek); // Restarts the current week
+        });
+
+        restartQuizBtn.addEventListener('click', () => {
+            loadWeek(currentWeek); // Restarts the current week
+        });
+
+        // --- Initial Load ---
+        // Load week 1 by default
+        loadWeek('week1');
+
+    </script>
+</body>
+</html>
